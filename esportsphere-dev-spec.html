@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esportsphere Dev Spec</title>
+<style>
+:root{--bg:#fff;--card:#f5f5f7;--tx:#16161a;--mu:#6b6b76;--bd:#e2e2e8;--ac:#ff6a00;--ok:#1a9d55;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101014;--card:#1a1a20;--tx:#ececf1;--mu:#9a9aa6;--bd:#2c2c35;--ok:#3ddc84;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101014;--card:#1a1a20;--tx:#ececf1;--mu:#9a9aa6;--bd:#2c2c35;--ok:#3ddc84;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:20px 16px 8px;max-width:1000px;margin:auto}
+h1{margin:0;font-size:22px}h1 span{color:var(--ac)}
+p.sub{color:var(--mu);margin:4px 0 12px}
+.bar{height:8px;background:var(--card);border:1px solid var(--bd);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button{font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{max-width:1000px;margin:auto;padding:0 16px 40px;display:grid;grid-template-columns:200px 1fr;gap:16px}
+nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:8px;align-self:start}
+nav button{text-align:left;display:flex;justify-content:space-between}
+nav small{color:var(--mu)}nav button.on small{color:#fff}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;min-width:0}
+h2{margin:0 0 4px;font-size:18px}
+.f{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--bd)}
+.f input{margin-top:4px;accent-color:var(--ac)}
+.f.d label{text-decoration:line-through;color:var(--mu)}
+.t{font-size:11px;border-radius:5px;padding:1px 6px;margin-left:6px;border:1px solid var(--bd);color:var(--mu)}
+.t.site{color:var(--ok)}.t.p0{color:var(--ac)}
+code,pre{font:12.5px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--bd);border-radius:6px}
+code{padding:1px 5px}pre{padding:10px;overflow-x:auto;margin:6px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.g>div{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px}
+.g b{display:block;margin-bottom:4px}
+.note{color:var(--mu);font-size:13px;margin-top:10px}
+@media(max-width:700px){main{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;position:static}nav button{white-space:nowrap}}
+</style></head><body>
+<header>
+<h1><span>Esportsphere</span>-style Free Fire Esports App: Developer Spec</h1>
+<p class="sub">Built from esportsphere.in (“Beyond the Sphere”: teams, players, tournaments, matches, live scores, stats, comparisons, history, favourites, notifications; Android app coming soon). Tick features as you build them.</p>
+<div class="bar"><i id="pb"></i></div>
+<div class="top"><span id="pt" class="sub" style="margin:0"></span>
+<span style="flex:1"></span>
+<button data-f="all" class="on">All</button><button data-f="site">From site</button><button data-f="add">Suggested</button><button data-f="p0">P0 only</button>
+<button id="cp">Copy as Markdown</button></div>
+</header>
+<main><nav id="nav"></nav><section class="panel" id="pn"></section></main>
+<script>
+const M=[
+{n:"Teams",d:"Team directory and profile pages.",f:[
+["Team information (name, logo, region, roster)","site","p0"],["Recent matches list","site","p0"],["Tournament results per team","site","p1"],["Team statistics (avg placement, kills/match)","site","p0"],["Performance history chart","site","p1"],["Search, filter by region and sort","add","p1"],["Follow button","site","p1"]]},
+{n:"Players",d:"Player cards and profiles.",f:[
+["Player profile (IGN, role, team, country)","site","p0"],["Match performances table","site","p0"],["Kills, damage, survival time stats","site","p0"],["Tournament history timeline","site","p1"],["Player search with autocomplete","add","p1"],["Role and team transfer history","add","p2"]]},
+{n:"Tournaments",d:"Event hub with schedule and standings.",f:[
+["Tournament details (dates, prize pool, format)","site","p0"],["Participating teams","site","p0"],["Match schedule","site","p0"],["Live standings table","site","p0"],["Final results","site","p1"],["Status filter: upcoming, live, completed","add","p1"],["Add to calendar (.ics)","add","p2"]]},
+{n:"Matches",d:"Per-match results.",f:[
+["Match result page with team scores","site","p0"],["Placement points and kill points breakdown","site","p0"],["Total points calculation","site","p0"],["Player performances inside a match","site","p1"],["Map and round info","add","p2"],["Shareable match link and image card","add","p2"]]},
+{n:"Live Scores",d:"Real-time scoreboard.",f:[
+["Live team scores","site","p0"],["Live placement and kill points","site","p0"],["Current standings, auto-updating","site","p0"],["WebSocket or SSE push with polling fallback","add","p0"],["“Live” badge and reconnect indicator","add","p1"],["Stale-data warning if feed stops","add","p1"]]},
+{n:"Statistics",d:"Data visualiser.",f:[
+["Team, player, match, tournament and kill statistics","site","p0"],["Charts (line, bar, radar)","add","p1"],["Date and tournament filters","add","p1"],["CSV export","add","p2"]]},
+{n:"Compare",d:"Side-by-side comparison engine.",f:[
+["Team vs team","site","p0"],["Player vs player","site","p0"],["Match results and tournament results compared","site","p1"],["Recent vs historical performance toggle","site","p1"],["Shareable comparison URL","add","p2"]]},
+{n:"History",d:"Archive of past data.",f:[
+["Match history","site","p1"],["Tournament history","site","p1"],["Previous results and past performances","site","p1"],["Season and year filter with pagination","add","p1"]]},
+{n:"Favourites & Alerts",d:"Personalisation and notifications.",f:[
+["Favourite teams and players","site","p0"],["Latest matches and results for favourites","site","p1"],["Push notifications for results and events","site","p1"],["Per-item notification settings","add","p2"],["Match-start reminders","add","p2"]]},
+{n:"Auth & Account",d:"Site has a /login page.",f:[
+["Login and signup (email/OTP or Google)","site","p0"],["Profile and saved favourites sync","add","p1"],["Privacy Policy and Terms pages","site","p0"],["Account deletion and data export","add","p1"]]},
+{n:"Landing & Distribution",d:"Marketing site and Android release.",f:[
+["Hero, features, About, Careers sections","site","p1"],["Google Play and APK install buttons (coming soon state)","site","p1"],["Contact: support@esportsphere.in","site","p2"],["Responsive, dark theme, accessibility (WCAG AA)","add","p0"],["SEO meta and Open Graph tags","add","p1"]]},
+{n:"AI Assistant (your add-on)",d:"Your RAG chatbot layered on the platform.",f:[
+["Chat widget answering from teams, players, matches data","add","p1"],["Citations linking to profile and match pages","add","p1"],["Upload doc or sheet to extend knowledge","add","p2"],["Answer “I don’t know” when context is missing","add","p0"]]}
+];
+const G=[["Frontend","Next.js (React) + TypeScript, Tailwind, TanStack Query, Recharts. Matches the Vercel-style hosting the site appears to use."],["Mobile","React Native / Expo, or a PWA first, then Capacitor for Play Store and APK."],["Backend","Node (NestJS/Fastify) or FastAPI; PostgreSQL; Redis for live score cache and pub/sub."],["Realtime","WebSocket or SSE channel per match; fall back to 5s polling."],["Notifications","Firebase Cloud Messaging (Android) plus web push."],["AI layer","Embedding store (pgvector/Chroma), open-source LLM, RAG over your DB and uploads."]];
+const API=`GET  /api/teams?region=&q=&page=
+GET  /api/teams/:id            GET /api/teams/:id/matches
+GET  /api/players/:id          GET /api/players/:id/stats
+GET  /api/tournaments?status=  GET /api/tournaments/:id/standings
+GET  /api/matches/:id          (placement, kills, total)
+WS   /live/matches/:id         (score_update events)
+GET  /api/compare?type=team&a=&b=
+POST /api/me/favourites        DELETE /api/me/favourites/:id
+POST /api/chat                 (RAG answer + sources)`;
+const ER=`Team(id, name, logo, region)      Player(id, ign, role, team_id)
+Tournament(id, name, start, end, prize, status)
+Match(id, tournament_id, map, played_at)
+MatchTeamResult(match_id, team_id, placement_pts, kill_pts, total)
+MatchPlayerStat(match_id, player_id, kills, damage, survival)
+User(id, email) Favourite(user_id, entity_type, entity_id)`;
+const CL=[["v1.1","30 Nov 2026","Added this Changelog tab so everyone can see what changed."],["v1.0","30 Nov 2026","First release: 12 feature modules, build guide, progress tracker, Markdown export."]];
+let S={},flt="all",cur=0;
+try{S=JSON.parse(localStorage.getItem("es_spec")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("es_spec",JSON.stringify(S))}catch(e){}};
+const k=(i,j)=>i+"-"+j;
+const ok=(f)=>flt=="all"||(flt=="site"&&f[1]=="site")||(flt=="add"&&f[1]=="add")||(flt=="p0"&&f[2]=="p0");
+function prog(){let t=0,d=0;M.forEach((m,i)=>m.f.forEach((f,j)=>{t++;if(S[k(i,j)])d++}));
+pb.style.width=(100*d/t)+"%";pt.textContent=d+" / "+t+" features done";return[d,t]}
+function nav_(){nav.innerHTML="";M.forEach((m,i)=>{const d=m.f.filter((f,j)=>S[k(i,j)]).length;const b=document.createElement("button");b.className=i==cur?"on":"";b.innerHTML=m.n+"<small>"+d+"/"+m.f.length+"</small>";b.onclick=()=>{cur=i;render()};nav.appendChild(b)});
+const x=document.createElement("button");x.className=cur==-1?"on":"";x.innerHTML="Build guide";x.onclick=()=>{cur=-1;render()};nav.appendChild(x);const y=document.createElement("button");y.className=cur==-2?"on":"";y.innerHTML="Changelog<small>"+CL[0][0]+"</small>";y.onclick=()=>{cur=-2;render()};nav.appendChild(y)}
+function render(){nav_();prog();
+if(cur==-2){pn.innerHTML="<h2>Changelog</h2><p class='sub'>Latest first. Your tick-boxes are saved only in your own browser.</p>"+CL.map(c=>"<div class='f'><div><b>"+c[0]+"</b> <span class='t'>"+c[1]+"</span><div>"+c[2]+"</div></div></div>").join("");return}if(cur==-1){pn.innerHTML="<h2>Build guide</h2><p class='sub'>Suggested architecture (adapt freely).</p><div class='g'>"+G.map(g=>"<div><b>"+g[0]+"</b>"+g[1]+"</div>").join("")+"</div><h2 style='margin-top:16px'>API sketch</h2><pre>"+API+"</pre><h2>Data model</h2><pre>"+ER+"</pre><p class='note'>Data sourcing: esportsphere.in does not publish a public API. Use official tournament data you are licensed to use, manual admin entry, or partner feeds. Check each source’s terms before scraping.</p>";return}
+const m=M[cur];let h="<h2>"+m.n+"</h2><p class='sub'>"+m.d+"</p>";
+m.f.forEach((f,j)=>{if(!ok(f))return;const c=S[k(cur,j)];h+="<div class='f"+(c?" d":"")+"'><input type='checkbox' id='c"+j+"' "+(c?"checked":"")+"><label for='c"+j+"'>"+f[0]+"<span class='t "+(f[1]=="site"?"site":"")+"'>"+(f[1]=="site"?"from site":"suggested")+"</span><span class='t "+f[2]+"'>"+f[2].toUpperCase()+"</span></label></div>"});
+h+="<p class='note'>P0 = MVP, P1 = next release, P2 = nice to have.</p>";pn.innerHTML=h;
+pn.querySelectorAll("input").forEach(i=>i.onchange=()=>{S[k(cur,+i.id.slice(1))]=i.checked;save();render()})}
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{flt=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x==b));if(cur<0)cur=0;render()});
+cp.onclick=()=>{let t="# Esportsphere-style app: feature checklist\n\n";M.forEach((m,i)=>{t+="## "+m.n+"\n";m.f.forEach((f,j)=>t+="- ["+(S[k(i,j)]?"x":" ")+"] "+f[0]+" ("+f[2].toUpperCase()+")\n");t+="\n"});
+try{navigator.clipboard.writeText(t);cp.textContent="Copied"}catch(e){cp.textContent="Copy failed"}setTimeout(()=>cp.textContent="Copy as Markdown",1500)};
+render();
+</script></body></html>
